@@ -1,7 +1,6 @@
 import type { Membership } from 'src/modern/interfaces/membership.interface';
-import { addMembership, queryAllMemberships } from 'src/modern/repositories/membership.repository';
 
-jest.mock('src/data/memberships.json', () => [
+const mockData = () => [
   {
     id: 1,
     uuid: '123e4567-e89b-12d3-a456-426614174000',
@@ -16,9 +15,24 @@ jest.mock('src/data/memberships.json', () => [
     billingInterval: 'monthly',
     billingPeriods: 12,
   },
-]);
+];
+
+jest.mock('src/data/memberships.json', () => mockData());
+
+let queryAllMemberships: () => Membership[];
+let addMembership: (m: Membership) => void;
+let countMemberships: () => number;
 
 describe('MembershipRepository', () => {
+  beforeEach(() => {
+    jest.resetModules();
+    jest.mock('src/data/memberships.json', () => mockData());
+    const repo = require('src/modern/repositories/membership.repository');
+    queryAllMemberships = repo.queryAllMemberships;
+    addMembership = repo.addMembership;
+    countMemberships = repo.countMemberships;
+  });
+
   it('should map userId to user and parse dates', () => {
     const result: Membership[] = queryAllMemberships();
     expect(result[0].user).toBe(2000);
@@ -45,5 +59,10 @@ describe('MembershipRepository', () => {
 
     const result = queryAllMemberships();
     expect(result).toContainEqual(newMembership);
+  });
+
+  it('should count memberships', () => {
+    const count = countMemberships();
+    expect(count).toBe(1);
   });
 });

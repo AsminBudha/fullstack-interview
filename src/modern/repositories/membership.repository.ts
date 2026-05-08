@@ -3,7 +3,7 @@ import { Membership } from '../interfaces/membership.interface';
 import membershipsJson from '../../data/memberships.json';
 
 // Preprocess the memberships data to convert userId to number and validFrom/validUntil to Date objects
-const memberships: Membership[] = membershipsJson.map((membership) => {
+let memberships: Membership[] = membershipsJson.map((membership) => {
   return {
     ...membership,
     user: Number(membership.userId), // Convert userId to number
@@ -13,9 +13,13 @@ const memberships: Membership[] = membershipsJson.map((membership) => {
 });
 
 export function queryAllMemberships(): Membership[] {
-  return memberships;
+  return [...memberships];
+}
+
+export function countMemberships(): number {
+  return memberships.length;
 }
 
 export function addMembership(membership: Membership): void {
-  memberships.push(membership);
+  memberships = [...memberships, membership];
 }
