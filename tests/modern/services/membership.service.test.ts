@@ -38,89 +38,63 @@ const mockAddMembershipPeriod = addMembershipPeriod as jest.MockedFunction<
 >;
 
 describe('MembershipService', () => {
+  afterEach(() => jest.clearAllMocks());
+
   describe('getAllMemberships', () => {
-    it('should return all memberships', async () => {
-      const membership: Membership = {
-        id: 1,
-        uuid: '123e4567-e89b-12d3-a456-426614174000',
-        name: 'Premium Membership',
-        user: 1,
-        recurringPrice: 29.99,
-        validFrom: new Date('2024-01-01'),
-        validUntil: new Date('2024-12-31'),
-        state: 'active',
-        paymentMethod: 'credit_card',
-        billingInterval: 'monthly',
-        billingPeriods: 12,
-      };
+    const membership: Membership = {
+      id: 1,
+      uuid: '123e4567-e89b-12d3-a456-426614174000',
+      name: 'Premium Membership',
+      user: 1,
+      recurringPrice: 29.99,
+      validFrom: new Date('2024-01-01'),
+      validUntil: new Date('2024-12-31'),
+      state: 'active',
+      paymentMethod: 'credit_card',
+      billingInterval: 'monthly',
+      billingPeriods: 12,
+    };
 
-      const membershipPeriod: MembershipPeriod = {
-        id: 1,
-        uuid: '123e4567-e89b-12d3-a456-426614174001',
-        membership: 1,
-        start: new Date('2024-01-01'),
-        end: new Date('2024-01-31'),
-        state: 'paid',
-      };
+    const membershipPeriod: MembershipPeriod = {
+      id: 1,
+      uuid: '123e4567-e89b-12d3-a456-426614174001',
+      membership: 1,
+      start: new Date('2024-01-01'),
+      end: new Date('2024-01-31'),
+      state: 'paid',
+    };
 
+    const nonMatchingPeriod: MembershipPeriod = {
+      ...membershipPeriod,
+      id: 2,
+      uuid: '123e4567-e89b-12d3-a456-426614174003',
+      membership: 999,
+    };
+
+    beforeEach(() => {
       mockQueryMemberships.mockReturnValue([membership]);
       mockQueryPeriods.mockReturnValue([membershipPeriod]);
-
-      const expectedResponse: MembershipResponse[] = [
-        {
-          membership,
-          periods: [membershipPeriod],
-        },
-      ];
-
-      const memberships = getAllMemberships();
-      expect(memberships).toEqual(expectedResponse);
     });
 
-    it('should return empty membership periods if periods do not match for a membership', async () => {
-      const membership: Membership = {
-        id: 2,
-        uuid: '123e4567-e89b-12d3-a456-426614174002',
-        name: 'Basic Membership',
-        user: 2,
-        recurringPrice: 9.99,
-        validFrom: new Date('2024-01-01'),
-        validUntil: new Date('2024-12-31'),
-        state: 'active',
-        paymentMethod: 'paypal',
-        billingInterval: 'monthly',
-        billingPeriods: 12,
-      };
+    it('should return all memberships', () => {
+      const expectedResponse: MembershipResponse[] = [{ membership, periods: [membershipPeriod] }];
 
-      const membershipPeriod: MembershipPeriod = {
-        id: 2,
-        uuid: '123e4567-e89b-12d3-a456-426614174003',
-        membership: 999, // does not match the membership id
-        start: new Date('2024-01-01'),
-        end: new Date('2024-01-31'),
-        state: 'paid',
-      };
-
-      mockQueryMemberships.mockReturnValue([membership]);
-      mockQueryPeriods.mockReturnValue([membershipPeriod]);
-
-      const expectedResponse: MembershipResponse[] = [
-        {
-          membership,
-          periods: [],
-        },
-      ];
-
-      const memberships = getAllMemberships();
-      expect(memberships).toEqual(expectedResponse);
+      expect(getAllMemberships()).toEqual(expectedResponse);
     });
 
-    it('should return empty array if there are no memberships', async () => {
+    it('should return empty membership periods if periods do not match for a membership', () => {
+      mockQueryPeriods.mockReturnValue([nonMatchingPeriod]);
+
+      const expectedResponse: MembershipResponse[] = [{ membership, periods: [] }];
+
+      expect(getAllMemberships()).toEqual(expectedResponse);
+    });
+
+    it('should return empty array if there are no memberships', () => {
       mockQueryMemberships.mockReturnValue([]);
       mockQueryPeriods.mockReturnValue([]);
 
-      const memberships = getAllMemberships();
-      expect(memberships).toEqual([]);
+      expect(getAllMemberships()).toEqual([]);
     });
   });
 
@@ -137,19 +111,16 @@ describe('MembershipService', () => {
     beforeAll(() => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2024-06-01T00:00:00Z'));
-      mockCountMemberships.mockReturnValue(0);
     });
 
     beforeEach(() => {
-      jest.clearAllMocks();
-
+      mockCountMemberships.mockReturnValue(0);
       mockAddMembership.mockImplementation(() => {});
       mockAddMembershipPeriod.mockImplementation(() => {});
     });
 
     afterAll(() => {
       jest.useRealTimers();
-      jest.clearAllMocks();
     });
 
     it('should create a new membership with default state and user', async () => {
@@ -165,36 +136,33 @@ describe('MembershipService', () => {
       expect(response.membership.billingPeriods).toBe(membershipData.billingPeriods);
       expect(response.membership.state).toBe('active');
       expect(response.membership.user).toBe(2000);
-
-      expect(response.periods[0].state).toEqual('planned');
+      expect(response.membershipPeriods[0].state).toEqual('planned');
     });
 
     it('should create membership periods based on billing interval and periods', async () => {
       const response = createMembership(membershipData);
 
-      expect(response.periods.length).toBe(membershipData.billingPeriods);
-      expect(response.periods[0].start).toEqual(membershipData.validFrom);
-      expect(response.periods[0].end).toEqual(new Date('2024-02-01T00:00:00Z'));
+      expect(response.membershipPeriods.length).toBe(membershipData.billingPeriods);
+      expect(response.membershipPeriods[0].start).toEqual(membershipData.validFrom);
+      expect(response.membershipPeriods[0].end).toEqual(new Date('2024-02-01T00:00:00Z'));
     });
 
     it('should set state to pending if validFrom is in the future', async () => {
-      const futureMembershipData = {
+      const response = createMembership({
         ...membershipData,
         validFrom: new Date('2024-12-01T00:00:00Z'),
-      };
+      });
 
-      const response = createMembership(futureMembershipData);
       expect(response.membership.state).toBe('pending');
     });
 
     it('should set state to expired if validUntil is in the past', async () => {
-      const pastMembershipData = {
+      const response = createMembership({
         ...membershipData,
         validFrom: new Date('2023-01-01T00:00:00Z'),
-        billingPeriods: 1, // so that validUntil is in the past
-      };
+        billingPeriods: 1,
+      });
 
-      const response = createMembership(pastMembershipData);
       expect(response.membership.state).toBe('expired');
     });
 

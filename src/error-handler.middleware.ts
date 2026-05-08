@@ -5,10 +5,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   console.error(err.stack);
 
   if (err instanceof ValidationException) {
-    return res.status(400).json({
-      error: 'Bad Request',
-      message: err.message,
-    });
+    return res.status(400).json({ message: err.message });
   }
 
   res.status(500).json({

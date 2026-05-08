@@ -22,3 +22,8 @@ export interface MembershipResponse {
   membership: Membership;
   periods: MembershipPeriod[];
 }
+
+export interface CreateMembershipResponse {
+  membership: Membership;
+  membershipPeriods: MembershipPeriod[];
+}

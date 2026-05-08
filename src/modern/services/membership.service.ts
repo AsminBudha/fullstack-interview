@@ -10,7 +10,11 @@ import {
   queryAllMembershipPeriods,
 } from '../repositories/membership-period.repository';
 import { MembershipPeriod } from '../interfaces/membership-period.interface';
-import { CreateMembership, MembershipResponse } from '../interfaces/membership.interface';
+import {
+  CreateMembership,
+  CreateMembershipResponse,
+  MembershipResponse,
+} from '../interfaces/membership.interface';
 import { addByBillingInterval } from '../utils/date.utils';
 import { MembershipState } from '../types/shared.types';
 
@@ -28,7 +32,7 @@ export function getAllMemberships(): MembershipResponse[] {
   return result;
 }
 
-export function createMembership(membership: CreateMembership): MembershipResponse {
+export function createMembership(membership: CreateMembership): CreateMembershipResponse {
   // Implementation for creating a new membership
   const userId = 2000;
 
@@ -82,5 +86,5 @@ export function createMembership(membership: CreateMembership): MembershipRespon
     periodStart = validUntil;
   }
 
-  return { membership: newMembership, periods: membershipPeriods };
+  return { membership: newMembership, membershipPeriods: membershipPeriods };
 }
