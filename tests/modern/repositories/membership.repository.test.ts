@@ -1,4 +1,5 @@
 import type { Membership } from 'src/modern/interfaces/membership.interface';
+import { addMembership, queryAllMemberships } from 'src/modern/repositories/membership.repository';
 
 jest.mock('src/data/memberships.json', () => [
   {
@@ -17,13 +18,32 @@ jest.mock('src/data/memberships.json', () => [
   },
 ]);
 
-import { queryAllMemberships } from 'src/modern/repositories/membership.repository';
-
 describe('MembershipRepository', () => {
   it('should map userId to user and parse dates', () => {
     const result: Membership[] = queryAllMemberships();
     expect(result[0].user).toBe(2000);
     expect(result[0].validFrom).toEqual(new Date('2023-01-01'));
     expect(result[0].validUntil).toEqual(new Date('2023-12-31'));
+  });
+
+  it('should add a new membership', () => {
+    const newMembership: Membership = {
+      id: 2,
+      uuid: '123e4567-e89b-12d3-a456-426614174001',
+      name: 'Gold Plan',
+      user: 2001,
+      recurringPrice: 100,
+      validFrom: new Date('2023-02-01'),
+      validUntil: new Date('2023-11-30'),
+      state: 'active',
+      paymentMethod: 'paypal',
+      billingInterval: 'monthly',
+      billingPeriods: 10,
+    };
+
+    addMembership(newMembership);
+
+    const result = queryAllMemberships();
+    expect(result).toContainEqual(newMembership);
   });
 });
