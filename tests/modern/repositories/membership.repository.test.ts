@@ -53,6 +53,7 @@ describe('MembershipRepository', () => {
       paymentMethod: 'paypal',
       billingInterval: 'monthly',
       billingPeriods: 10,
+      assignedBy: 'Admin',
     };
 
     addMembership(newMembership);

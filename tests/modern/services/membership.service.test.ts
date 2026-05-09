@@ -53,6 +53,7 @@ describe('MembershipService', () => {
       paymentMethod: 'credit_card',
       billingInterval: 'monthly',
       billingPeriods: 12,
+      assignedBy: 'Admin',
     };
 
     const membershipPeriod: MembershipPeriod = {

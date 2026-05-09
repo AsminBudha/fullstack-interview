@@ -1,0 +1,4 @@
+- Used Claude Code to setup eslint and prettier
+- Used Claude Code to setup/fix mocks for tests
+- Co-pilot auto suggestions for mock data and other.
+- Used Claude Code for phrasing parts of README

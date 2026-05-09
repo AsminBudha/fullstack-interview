@@ -1,9 +1,58 @@
 import request from 'supertest';
 import app from 'src/index';
 
+jest.mock('src/data/memberships.json', () => [
+  {
+    id: 1,
+    uuid: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    name: 'Alpha Plan',
+    userId: 1001,
+    recurringPrice: 50,
+    validFrom: '2024-01-01T00:00:00.000Z',
+    validUntil: '2024-07-01T00:00:00.000Z',
+    state: 'active',
+    assignedBy: 'Admin',
+    paymentMethod: 'credit_card',
+    billingInterval: 'monthly',
+    billingPeriods: 6,
+  },
+  {
+    id: 2,
+    uuid: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    name: 'Beta Plan',
+    userId: 1002,
+    recurringPrice: 75,
+    validFrom: '2024-02-01T00:00:00.000Z',
+    validUntil: '2024-08-01T00:00:00.000Z',
+    state: 'active',
+    assignedBy: 'Admin',
+    paymentMethod: 'cash',
+    billingInterval: 'monthly',
+    billingPeriods: 6,
+  },
+]);
+
+jest.mock('src/data/membership-periods.json', () => [
+  {
+    id: 1,
+    uuid: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+    membership: 1,
+    start: '2024-01-01T00:00:00.000Z',
+    end: '2024-02-01T00:00:00.000Z',
+    state: 'issued',
+  },
+  {
+    id: 2,
+    uuid: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    membership: 2,
+    start: '2024-02-01T00:00:00.000Z',
+    end: '2024-03-01T00:00:00.000Z',
+    state: 'issued',
+  },
+]);
+
 const LEGACY = '/legacy/memberships';
 const MODERN = '/memberships';
-
 const validPayload = {
   name: 'Test Membership',
   recurringPrice: 50,
@@ -38,6 +87,33 @@ describe('Legacy vs Modern parity', () => {
       legacyRes.body.forEach((item: unknown, i: number) => {
         expect(modernRes.body[i]).toHaveProperty('membership');
         expect(modernRes.body[i]).toHaveProperty('periods');
+      });
+    });
+
+    it('membership fields should match', async () => {
+      const [legacyRes, modernRes] = await Promise.all([
+        request(app).get(LEGACY),
+        request(app).get(MODERN),
+      ]);
+
+      legacyRes.body.forEach((item: any, i: number) => {
+        const legacyMembership = item.membership;
+        const modernMembership = modernRes.body[i].membership;
+
+        expect(modernMembership.name).toBe(legacyMembership.name);
+        expect(modernMembership.state).toBe(legacyMembership.state);
+        expect(modernMembership.recurringPrice).toBe(legacyMembership.recurringPrice);
+        expect(modernMembership.paymentMethod).toBe(legacyMembership.paymentMethod);
+        expect(modernMembership.billingInterval).toBe(legacyMembership.billingInterval);
+        expect(modernMembership.billingPeriods).toBe(legacyMembership.billingPeriods);
+        expect(modernMembership.user).toBe(legacyMembership.userId);
+        expect(modernMembership.assignedBy).toBe(legacyMembership.assignedBy);
+        expect(new Date(modernMembership.validFrom)).toEqual(new Date(legacyMembership.validFrom));
+        expect(new Date(modernMembership.validUntil)).toEqual(
+          new Date(legacyMembership.validUntil)
+        );
+        expect(modernMembership.id).toBe(legacyMembership.id);
+        expect(modernMembership.uuid).toBe(legacyMembership.uuid);
       });
     });
   });

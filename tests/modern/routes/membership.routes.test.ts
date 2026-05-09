@@ -35,6 +35,7 @@ const membership: Membership = {
   validUntil: new Date('2024-07-01T00:00:00Z'),
   state: 'active',
   user: 2000,
+  assignedBy: 'Admin',
 };
 
 const mockCreateMembershipResponse: CreateMembershipResponse = {

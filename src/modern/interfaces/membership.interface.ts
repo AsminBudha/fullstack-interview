@@ -16,6 +16,7 @@ export interface Membership extends CreateMembership {
   state: MembershipState; // indicates the state of the membership
   user: number; // the user that the membership is assigned to
   validUntil: Date; // end of the validity
+  assignedBy: string; // the user that assigned the membership to the user
 }
 
 export interface MembershipResponse {

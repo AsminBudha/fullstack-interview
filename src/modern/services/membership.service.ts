@@ -64,6 +64,7 @@ export function createMembership(membership: CreateMembership): CreateMembership
     recurringPrice: membership.recurringPrice,
     billingPeriods: membership.billingPeriods,
     billingInterval: membership.billingInterval,
+    assignedBy: 'Admin', // Hardcoded as userId is also hardcoded
   };
   addMembership(newMembership);
 
